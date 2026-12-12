@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(${workshop.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <p>
+        <a th:href="@{/workshops}">Danh sách workshop</a> / <span th:text="${workshop.title}">Chi tiết</span>
+    </p>
+
+    <p th:if="${errorMessage}">
+        <strong>Không thể hoàn tất đăng ký:</strong>
+        <span th:text="${errorMessage}">Thông báo lỗi</span>
+    </p>
+
+    <section>
+        <p>Loại: <span th:text="${workshop.category}">Lập trình</span></p>
+        <h1 th:text="${workshop.title}">Spring Boot căn bản</h1>
+        <p th:text="${workshop.description}">Mô tả workshop</p>
+
+        <dl>
+            <dt>Diễn giả</dt>
+            <dd th:text="${workshop.speaker}">TS. Nguyễn Văn An</dd>
+            <dt>Thời gian</dt>
+            <dd th:text="${workshop.startTime}">08:00 - 11:00, 15/09/2026</dd>
+            <dt>Địa điểm</dt>
+            <dd th:text="${workshop.room}">Phòng A201</dd>
+            <dt>Sức chứa</dt>
+            <dd th:text="|${workshop.registeredCount}/${workshop.capacity} chỗ đã đăng ký|">12/40 chỗ</dd>
+            <dt>Trạng thái</dt>
+            <dd>
+                <span th:if="${workshop.full}">Đã đủ chỗ</span>
+                <span th:unless="${workshop.full}" th:text="|Còn ${workshop.remainingSeats} chỗ trống|">Còn 28 chỗ trống</span>
+            </dd>
+            <dt>Đơn vị tổ chức</dt>
+            <dd th:text="${organizer.name}">Trung tâm Đổi mới Sáng tạo</dd>
+        </dl>
+
+        <p>
+            <strong>Kênh thông báo hiện tại:</strong>
+            Khi đăng ký thành công, hệ thống sẽ gửi thông báo qua
+            <strong th:text="${currentNotificationType.label}">Email</strong>
+            (có thể thay đổi trong mục Cấu hình thông báo).
+        </p>
+    </section>
+
+    <section th:if="${!workshop.full}">
+        <h2>Phiếu đăng ký</h2>
+        <p>Thông tin được kiểm tra tập trung tại tầng Service trước khi ghi nhận.</p>
+
+        <form th:action="@{/workshops/{id}/register(id=${workshop.id})}"
+              th:object="${registrationForm}" method="post" novalidate>
+
+            <div th:if="${#fields.hasAnyErrors()}">
+                <strong>Vui lòng kiểm tra lại thông tin</strong>
+                <ul>
+                    <li th:each="err : ${#fields.allErrors()}" th:text="${err}">Lỗi</li>
+                </ul>
+            </div>
+
+            <p>
+                <label for="studentName">Họ và tên</label><br />
+                <input id="studentName" type="text" th:field="*{studentName}"
+                       placeholder="Ví dụ: Nguyễn Văn An" />
+                <br />
+                <span th:if="${#fields.hasErrors('studentName')}" th:errors="*{studentName}">Lỗi họ tên</span>
+            </p>
+
+            <p>
+                <label for="studentCode">Mã số sinh viên</label><br />
+                <input id="studentCode" type="text" th:field="*{studentCode}"
+                       placeholder="Ví dụ: SV2026001" />
+                <br />
+                <small>Gồm 5-15 ký tự chữ và số, dùng để chống đăng ký trùng.</small><br />
+                <span th:if="${#fields.hasErrors('studentCode')}" th:errors="*{studentCode}">Lỗi mã sinh viên</span>
+            </p>
+
+            <p>
+                <label for="email">Email</label><br />
+                <input id="email" type="email" th:field="*{email}"
+                       placeholder="sinhvien@example.com" />
+                <br />
+                <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Lỗi email</span>
+            </p>
+
+            <p>
+                <label for="phone">Số điện thoại (dùng cho SMS)</label><br />
+                <input id="phone" type="text" th:field="*{phone}"
+                       placeholder="0901234567" />
+                <br />
+                <small>Không bắt buộc. Nếu chọn kênh SMS, hệ thống sẽ dùng số này để mô phỏng.</small><br />
+                <span th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Lỗi số điện thoại</span>
+            </p>
+
+            <button type="submit">Xác nhận đăng ký</button>
+        </form>
+    </section>
+
+    <section th:if="${workshop.full}">
+        <h2>Workshop đã đủ chỗ</h2>
+        <p>
+            Hệ thống ghi nhận workshop này đã đạt số lượng đăng ký tối đa. Vui lòng chọn workshop khác.
+        </p>
+        <p><a th:href="@{/workshops}">Quay lại danh sách</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

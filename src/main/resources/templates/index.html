@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Trang chủ')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <section>
+        <p>Lab 5 - Spring Boot</p>
+        <h1>Xây dựng Spring Bean, Service và quản lý dữ liệu phiên làm việc</h1>
+        <p>
+            Hệ thống đăng ký workshop dành cho sinh viên, được tổ chức theo mô hình
+            Controller - Service - Repository với các Spring Bean được quản lý bởi IoC Container.
+        </p>
+        <p>
+            <a th:href="@{/workshops}">Xem danh sách workshop</a> |
+            <a th:href="@{/scope}">Kiểm tra Bean Scope</a>
+        </p>
+    </section>
+
+    <section>
+        <h2>Thông tin phiên làm việc</h2>
+        <dl>
+            <dt>Học kỳ hiện tại</dt>
+            <dd th:text="${semester.name}">Học kỳ 1 - Năm học 2026-2027</dd>
+            <dt>Thời gian</dt>
+            <dd th:text="${semester.startDate} + ' - ' + ${semester.endDate}">05/09/2026 - 20/12/2026</dd>
+            <dt>Đơn vị tổ chức</dt>
+            <dd th:text="${organizer.name}">Trung tâm Đổi mới Sáng tạo</dd>
+            <dt>Kênh thông báo đang dùng</dt>
+            <dd th:text="${currentNotificationType.label}">Email</dd>
+        </dl>
+    </section>
+
+    <section>
+        <h2>Thống kê</h2>
+        <ul>
+            <li>Workshop: <span th:text="${totalWorkshops}">5</span></li>
+            <li>Tổng số chỗ: <span th:text="${totalSeats}">205</span></li>
+            <li>Đã đăng ký: <span th:text="${totalRegisteredSeats}">112</span></li>
+            <li>Phiếu đăng ký: <span th:text="${totalRegistrations}">0</span></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Cấu hình hệ thống bằng @Configuration và @Bean</h2>
+        <p>Các bean cấu hình được inject vào Service và Controller để hiển thị trên giao diện.</p>
+        <ul>
+            <li>Bean SemesterInfo: <span th:text="${semester.name}">Học kỳ 1 - 2026-2027</span></li>
+            <li>
+                Bean RegistrationPolicy:
+                Tối đa <span th:text="${policy.maxRegistrationsPerWorkshop}">40</span> đăng ký / workshop
+            </li>
+            <li>Bean OrganizerInfo: <span th:text="${organizer.name}">Trung tâm Đổi mới Sáng tạo</span></li>
+            <li>Bean SuccessMessage: <span th:text="${defaultSuccessMessage.template}">Chúc mừng %s...</span></li>
+        </ul>
+        <p>
+            <strong>Vì sao dùng @Bean?</strong>
+            Bốn bean trên được khai báo thủ công trong SystemConfig thay vì dùng @Component,
+            phù hợp với các đối tượng cấu hình đơn giản hoặc cần khởi tạo có tham số.
+        </p>
+    </section>
+
+    <section>
+        <h2>Workshop sắp diễn ra</h2>
+        <p>Chọn workshop phù hợp để đăng ký. Hệ thống kiểm tra số chỗ còn lại trước khi ghi nhận.</p>
+        <p><a th:href="@{/workshops}">Xem tất cả</a></p>
+        <article th:each="workshop : ${workshops}">
+            <h3 th:text="${workshop.title}">Spring Boot căn bản</h3>
+            <p>Loại: <span th:text="${workshop.category}">Lập trình</span></p>
+            <p th:text="${workshop.description}">Mô tả workshop</p>
+            <p>
+                Diễn giả: <strong th:text="${workshop.speaker}">TS. Nguyễn Văn An</strong> -
+                Phòng: <strong th:text="${workshop.room}">A201</strong>
+            </p>
+            <p th:text="${workshop.startTime}">08:00 - 11:00, 15/09/2026</p>
+            <p>
+                <span th:if="${workshop.full}">Đã đủ chỗ</span>
+                <span th:unless="${workshop.full}" th:text="|Còn ${workshop.remainingSeats} chỗ|">Còn 10 chỗ</span>
+                - <a th:href="@{/workshops/{id}(id=${workshop.id})}">Đăng ký</a>
+            </p>
+            <hr />
+        </article>
+    </section>
+
+    <section>
+        <h2>Luồng xử lý nghiệp vụ</h2>
+        <p>Controller chỉ nhận request và điều hướng, không xử lý logic đăng ký trực tiếp.</p>
+        <ol>
+            <li>Controller - nhận request</li>
+            <li>Service - kiểm tra nghiệp vụ</li>
+            <li>Repository - lưu dữ liệu trong bộ nhớ</li>
+            <li>Notification - chọn kênh gửi</li>
+        </ol>
+        <h3>Controller</h3>
+        <p>Nhận form đăng ký, kiểm tra dữ liệu đầu vào và gọi Service xử lý.</p>
+        <h3>Service</h3>
+        <p>Kiểm tra số chỗ, giới hạn cấu hình, chống trùng mã sinh viên và tạo phiếu đăng ký.</p>
+        <h3>Repository</h3>
+        <p>Lưu workshop và đăng ký bằng collection trong bộ nhớ, mô phỏng tầng dữ liệu.</p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

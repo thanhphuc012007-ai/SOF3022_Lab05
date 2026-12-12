@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Kiểm tra Bean Scope')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <h1>Kiểm tra Bean Scope</h1>
+    <p>Quan sát mã định danh và thời điểm tạo bean để phân biệt singleton, request và session scope.</p>
+    <p><a th:href="@{/scope}">Tải lại trang</a></p>
+
+    <section>
+        <h3>Singleton - Dùng chung toàn ứng dụng</h3>
+        <p>Tạo một lần khi IoC Container khởi động</p>
+        <p>Mã định danh: <strong th:text="${singleton.shortId}">A1B2C3D4</strong></p>
+        <ul>
+            <li>ID đầy đủ: <span th:text="${singleton.fullId}">uuid</span></li>
+            <li>Tạo lúc: <span th:text="${singleton.createdAt}">10:00:00</span></li>
+            <li>Số lần truy cập: <span th:text="${singleton.viewCount}">1</span></li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Request - Tạo mới theo từng request</h3>
+        <p>Mỗi lần refresh hoặc mở trang là một bean mới</p>
+        <p>Mã định danh: <strong th:text="${request.shortId}">E5F6G7H8</strong></p>
+        <ul>
+            <li>ID đầy đủ: <span th:text="${request.fullId}">uuid</span></li>
+            <li>Tạo lúc: <span th:text="${request.createdAt}">10:00:00</span></li>
+            <li>Số lần truy cập: <span th:text="${request.viewCount}">1</span></li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Session - Giữ theo phiên người dùng</h3>
+        <p>Tồn tại cho tới khi session hết hạn hoặc đổi trình duyệt</p>
+        <p>Mã định danh: <strong th:text="${session.shortId}">I9J0K1L2</strong></p>
+        <ul>
+            <li>ID đầy đủ: <span th:text="${session.fullId}">uuid</span></li>
+            <li>Tạo lúc: <span th:text="${session.createdAt}">10:00:00</span></li>
+            <li>Số lần truy cập: <span th:text="${session.viewCount}">1</span></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Cách quan sát và ghi nhận kết quả</h2>
+        <p>Thực hiện lần lượt các thao tác dưới đây và ghi lại sự thay đổi của ba mã định danh.</p>
+        <table border="1" cellpadding="6">
+            <thead>
+            <tr>
+                <th>Thao tác</th>
+                <th>Singleton</th>
+                <th>Request</th>
+                <th>Session</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Refresh lại trang</td>
+                <td>Không đổi</td>
+                <td>Đổi mã mới</td>
+                <td>Không đổi</td>
+            </tr>
+            <tr>
+                <td>Mở tab mới cùng trình duyệt</td>
+                <td>Không đổi</td>
+                <td>Đổi mã mới</td>
+                <td>Không đổi (dùng chung cookie session)</td>
+            </tr>
+            <tr>
+                <td>Mở trình duyệt khác / cửa sổ ẩn danh</td>
+                <td>Không đổi</td>
+                <td>Đổi mã mới</td>
+                <td>Đổi mã mới (session mới)</td>
+            </tr>
+            <tr>
+                <td>Truy cập bằng hai người dùng khác nhau</td>
+                <td>Dùng chung một bean</td>
+                <td>Mỗi request một bean</td>
+                <td>Mỗi người một session riêng</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h3>Singleton</h3>
+        <p>Phù hợp với Service không lưu trạng thái, bean cấu hình, repository dùng chung. Tiết kiệm bộ nhớ nhưng cần chú ý an toàn luồng.</p>
+        <h3>Request</h3>
+        <p>Phù hợp với dữ liệu chỉ sống trong một request như thông tin request, dữ liệu tạm khi xử lý form, mã trace.</p>
+        <h3>Session</h3>
+        <p>Phù hợp với giỏ hàng, trạng thái đăng nhập, ghi nhớ người dùng hoặc lựa chọn riêng của từng phiên.</p>
+
+        <p>
+            <strong>Quan sát số lần truy cập:</strong>
+            Singleton tăng dần theo tổng số lượt xem của mọi người. Request luôn bằng 1 vì bean bị tạo mới mỗi request.
+            Session tăng dần trong cùng một phiên và giữ nguyên khi mở tab mới.
+        </p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

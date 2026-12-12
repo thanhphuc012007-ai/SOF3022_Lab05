@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Phiếu đăng ký')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <h1>Phiếu đăng ký workshop</h1>
+    <p>Dữ liệu đăng ký được lưu trong bộ nhớ bởi InMemoryRegistrationRepository.</p>
+    <p><a th:href="@{/workshops}">Đăng ký workshop khác</a></p>
+
+    <section th:if="${registrationResult != null and registrationResult.success}">
+        <h2>Đăng ký thành công</h2>
+        <p th:text="${registrationResult.message}">Chúc mừng bạn đã đăng ký thành công.</p>
+
+        <ul>
+            <li>Mã đăng ký: <strong th:text="|#${registrationResult.registration.id}|">#1001</strong></li>
+            <li>Workshop: <strong th:text="${registrationResult.registration.workshopTitle}">Spring Boot</strong></li>
+            <li>Sinh viên: <strong th:text="${registrationResult.registration.studentName}">Nguyễn Văn An</strong></li>
+            <li>Mã số: <strong th:text="${registrationResult.registration.studentCode}">SV2026001</strong></li>
+            <li>Kênh thông báo: <strong th:text="${registrationResult.notificationType.label}">Email</strong></li>
+            <li>Thời điểm: <strong th:text="${registrationResult.registration.registeredAt}">10:20:30</strong></li>
+        </ul>
+
+        <h3>Nội dung thông báo</h3>
+        <pre th:text="${registrationResult.notificationContent}">Nội dung thông báo</pre>
+    </section>
+
+    <section th:if="${#lists.isEmpty(registrations)}">
+        <h3>Chưa có phiếu đăng ký nào</h3>
+        <p>Hãy chọn một workshop và điền phiếu đăng ký để thử nghiệm.</p>
+        <p><a th:href="@{/workshops}">Xem workshop</a></p>
+    </section>
+
+    <section th:unless="${#lists.isEmpty(registrations)}">
+        <table border="1" cellpadding="6">
+            <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Sinh viên</th>
+                <th>Workshop</th>
+                <th>Kênh gửi</th>
+                <th>Thời điểm</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="registration : ${registrations}">
+                <td th:text="|#${registration.id}|">#1001</td>
+                <td>
+                    <strong th:text="${registration.studentName}">Nguyễn Văn An</strong><br />
+                    <span th:text="${registration.studentCode}">SV2026001</span>
+                </td>
+                <td th:text="${registration.workshopTitle}">Spring Boot căn bản</td>
+                <td th:text="${registration.notificationLabel}">Email</td>
+                <td th:text="${registration.registeredAt}">10:20:30 01/12/2026</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

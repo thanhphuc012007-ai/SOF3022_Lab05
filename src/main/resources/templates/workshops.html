@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Danh sách workshop')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <h1>Danh sách workshop</h1>
+    <p th:text="|${semester.name} - ${organizer.name}|">Học kỳ 1 - Trung tâm Đổi mới Sáng tạo</p>
+    <p><a th:href="@{/registrations}">Xem phiếu đăng ký</a></p>
+
+    <p>
+        Số lượng đăng ký tối đa mỗi workshop theo cấu hình hệ thống là
+        <strong th:text="${policy.maxRegistrationsPerWorkshop}">40</strong>.
+        Một số workshop có sức chứa lớn hơn sẽ bị giới hạn bởi cấu hình này.
+    </p>
+
+    <table border="1" cellpadding="6">
+        <thead>
+        <tr>
+            <th>Workshop</th>
+            <th>Thời gian / Địa điểm</th>
+            <th>Diễn giả</th>
+            <th>Số chỗ</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="workshop : ${workshops}">
+            <td>
+                <strong th:text="${workshop.title}">Spring Boot căn bản</strong><br />
+                <span th:text="${workshop.category}">Lập trình</span>
+            </td>
+            <td>
+                <span th:text="${workshop.startTime}">08:00 - 11:00, 15/09/2026</span><br />
+                <span th:text="|Phòng ${workshop.room}|">Phòng A201</span>
+            </td>
+            <td th:text="${workshop.speaker}">TS. Nguyễn Văn An</td>
+            <td>
+                <span th:if="${workshop.full}">Đã đủ chỗ</span>
+                <span th:unless="${workshop.full}"
+                      th:text="|Còn ${workshop.remainingSeats}/${workshop.capacity} chỗ|">Còn 28/40 chỗ</span>
+            </td>
+            <td>
+                <a th:href="@{/workshops/{id}(id=${workshop.id})}">Đăng ký</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <p>
+        <strong>Bean nào đang xử lý?</strong>
+        Danh sách này do WorkshopService lấy từ InMemoryWorkshopRepository.
+        Cả hai đều là Spring Bean được inject tự động vào Controller.
+    </p>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

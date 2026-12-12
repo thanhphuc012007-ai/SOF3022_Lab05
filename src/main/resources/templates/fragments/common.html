@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:fragment="head(title)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${title} + ' | Workshop Hub'">Workshop Hub</title>
+  </head>
+  <body>
+    <header th:fragment="nav">
+      <a th:href="@{/}">Workshop Hub</a>
+      <nav>
+        <a th:href="@{/}">Trang chủ</a> |
+        <a th:href="@{/workshops}">Workshop</a> |
+        <a th:href="@{/registrations}">Đăng ký</a> |
+        <a th:href="@{/settings/notifications}">Cấu hình thông báo</a> |
+        <a th:href="@{/scope}">Kiểm tra Scope</a>
+      </nav>
+      <hr />
+    </header>
+
+    <footer th:fragment="footer">
+      <hr />
+      <p>
+        <strong th:text="${organizer != null ? organizer.name : 'Workshop Hub'}">Trung tâm Đổi mới Sáng tạo</strong>
+      </p>
+      <p>Lab 5 - Spring Bean, Service và quản lý dữ liệu phiên làm việc.</p>
+      <p>
+        <span th:if="${organizer != null}" th:text="${organizer.hotline}">1900 1234</span>
+        <span th:if="${semester != null}" th:text="${semester.name}">Học kỳ 5</span>
+      </p>
+    </footer>
+  </body>
+</html>

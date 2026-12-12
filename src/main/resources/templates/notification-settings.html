@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Cấu hình thông báo')}"></head>
+<body>
+<header th:replace="~{fragments/common :: nav}"></header>
+
+<main>
+    <h1>Cấu hình kênh thông báo</h1>
+    <p>Dành cho giảng viên hoặc admin chọn cách gửi thông báo sau khi sinh viên đăng ký thành công.</p>
+    <p th:text="|Đang dùng: ${currentNotificationType.label}|">Đang dùng: Email</p>
+
+    <p th:if="${settingSaved}">
+        <strong>Đã cập nhật kênh thông báo.</strong>
+        Hệ thống sẽ dùng kênh <span th:text="${previewType.label}">Email</span> cho các lượt đăng ký tiếp theo.
+    </p>
+
+    <section>
+        <h2>Chọn kênh gửi thông báo</h2>
+        <p>
+            Mỗi kênh là một Spring Bean riêng cùng triển khai interface NotificationService.
+        </p>
+
+        <form th:action="@{/settings/notifications}" method="post">
+            <div th:each="type : ${notificationTypes}">
+                <label>
+                    <input type="radio" name="notificationType" th:value="${type}"
+                           th:checked="${type.name() == selectedType.name()}" />
+                    <strong th:text="${type.label}">Email</strong>
+                    (<span th:text="${type.name() == 'EMAIL' ? 'emailNotificationService'
+                            : (type.name() == 'SMS' ? 'smsNotificationService' : 'webNotificationService')}">emailNotificationService</span>)
+                    - <span th:text="${type.description}">Mô tả kênh</span>
+                </label>
+            </div>
+
+            <p><button type="submit">Lưu cấu hình</button></p>
+        </form>
+
+        <p>
+            <strong>@Qualifier được dùng ở đâu?</strong>
+            Có 3 bean cùng kiểu NotificationService, nên khi inject phải chỉ rõ tên bean.
+            Ví dụ trong NotificationDispatcher:
+        </p>
+        <pre>public NotificationDispatcher(
+        @Qualifier("emailNotificationService") NotificationService email,
+        @Qualifier("smsNotificationService") NotificationService sms,
+        @Qualifier("webNotificationService") NotificationService web) {
+    ...
+}</pre>
+    </section>
+
+    <section>
+        <h2>Xem trước nội dung</h2>
+        <p>
+            Kênh đang chọn:
+            <strong th:text="${previewType != null ? previewType.label : currentNotificationType.label}">Email</strong>
+        </p>
+        <pre th:text="${preview}">Nội dung thông báo mẫu</pre>
+        <p>
+            <strong>Thử nghiệm nhanh:</strong>
+            Chọn một kênh khác và bấm Lưu cấu hình để thấy nội dung thay đổi. Sau đó quay lại đăng ký workshop,
+            phiếu đăng ký mới sẽ dùng đúng kênh vừa chọn.
+        </p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
